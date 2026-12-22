@@ -5,13 +5,9 @@ jobs:
   t:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          npm init -y >/dev/null; PUPPETEER_SKIP_DOWNLOAD=1 npm i puppeteer-core@23 >/dev/null 2>&1
-          cat > t.js <<'J'
-          const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const g=await b.newPage();
-          g.on('console',m=>console.log('RES console',m.text()));g.on('requestfailed',r=>console.log('RES falha',r.url().slice(0,60),r.failure().errorText));
-          await g.goto('https://aerowaydrones-sys.github.io/aeroway-kits/teste2.html');await new Promise(r=>setTimeout(r,3000));
-          console.log('RES antigo',await g.evaluate(async()=>{try{const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:CANAL,title:'Teste do botao (forma antiga)',message:'pode ignorar'})});return r.status}catch(e){return String(e)}}));
-          await g.click('#ok');await new Promise(r=>setTimeout(r,4000));console.log('RES novo',await g.evaluate(()=>document.getElementById('ok').textContent));await b.close()})();
-          J
-          node t.js
+          C=$(tr -d '[:space:]' < canal.txt); O="Origin: https://aerowaydrones-sys.github.io"; UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+          echo "RES mensagens no canal:"; curl -s "https://ntfy.sh/$C/json?poll=1&since=24h" | jq -r '"RES  "+(.time|todate)+" | "+.title+" | "+.message'
+          echo "RES POST com origem"; curl -s -i -H "$O" -A "$UA" -d "teste do botao, pode ignorar" "https://ntfy.sh/$C?title=Teste" | sed 's/^/RES   /' | head -20
+          echo "RES GET com origem"; curl -s -i -H "$O" -A "$UA" "https://ntfy.sh/$C/json?poll=1&since=1m" | sed 's/^/RES   /' | head -14
