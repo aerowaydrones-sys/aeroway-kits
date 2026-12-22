@@ -1,0 +1,21 @@
+name: Avisos do kit
+on:
+  push:
+    branches: [main]
+    # sem filtro de paths: o kit entra com historico novo (push --force) e o filtro nao dispara nesse caso
+  schedule:
+    - cron: '0 21 * * *'   # 18h em Brasilia
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    env:
+      CANAL_AVISO: ${{ secrets.CANAL_AVISO }}
+      EVENTO: ${{ github.event_name }}
+      SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name || 'aeroway-kits' }}/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avisar
+        run: bash avisos.sh
