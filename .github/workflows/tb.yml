@@ -1,0 +1,17 @@
+name: teste botao
+on: {push: {branches: [teste-botao]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          npm init -y >/dev/null; PUPPETEER_SKIP_DOWNLOAD=1 npm i puppeteer-core@23 >/dev/null 2>&1
+          cat > t.js <<'J'
+          const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const g=await b.newPage();
+          g.on('console',m=>console.log('RES console',m.text()));g.on('requestfailed',r=>console.log('RES falha',r.url().slice(0,60),r.failure().errorText));
+          await g.goto('https://aerowaydrones-sys.github.io/aeroway-kits/teste2.html');await new Promise(r=>setTimeout(r,3000));
+          console.log('RES antigo',await g.evaluate(async()=>{try{const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:CANAL,title:'Teste do botao (forma antiga)',message:'pode ignorar'})});return r.status}catch(e){return String(e)}}));
+          await g.click('#ok');await new Promise(r=>setTimeout(r,4000));console.log('RES novo',await g.evaluate(()=>document.getElementById('ok').textContent));await b.close()})();
+          J
+          node t.js
